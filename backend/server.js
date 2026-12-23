@@ -1,6 +1,7 @@
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
@@ -49,6 +50,14 @@ app.use('/api/connections', connectionsRoutes);
 app.use('/api/favourites', favouritesRoutes);
 app.use('/api/messages', messagesRoutes);
 app.use('/api/rooms', roomsRoutes);
+
+// In production the API also serves the built frontend
+const DIST = path.join(__dirname, '../frontend/dist');
+app.use(express.static(DIST));
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
+  res.sendFile(path.join(DIST, 'index.html'), (err) => err && next());
+});
 
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || '';
